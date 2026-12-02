@@ -19,5 +19,8 @@
         <mapping class="com.dam.jobtrack.model.Empresa"/>
         <mapping class="com.dam.jobtrack.model.Oferta"/>
         <mapping class="com.dam.jobtrack.model.Entrevista"/>
+        <mapping class="com.dam.jobtrack.model.Contacto"/>
+        <mapping class="com.dam.jobtrack.model.Nota"/>
+
     </session-factory>
 </hibernate-configuration>

@@ -1,19 +1,56 @@
 package com.dam.jobtrack.model;
 
+import jakarta.persistence.*;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
-public class Oferta {
+@Entity
+@Table(name = "OFERTA")
+public class Oferta implements Serializable {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    private Integer idEmpresa;
-    private String nombreEmpresa; // Para consultas con JOIN
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "id_empresa", nullable = false)
+    private Empresa empresa;
+
+    @Column(name = "titulo", nullable = false)
     private String titulo;
+
+    @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
+
+    @Column(name = "estado", nullable = false)
     private String estado;
+
+    @Column(name = "fechaPostulacion", nullable = false)
     private LocalDate fechaPostulacion;
+
+    @Column(name = "enlace")
     private String enlace;
+
+    @Column(name = "salario")
     private BigDecimal salario;
+
+    @OneToMany(mappedBy = "oferta", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Entrevista> entrevistas = new ArrayList<>();
+
+    @OneToMany(mappedBy = "oferta", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Nota> listaNotas = new ArrayList<>();
+
+    // Campos transitorios de compatibilidad con la capa UI actual
+    @Transient
+    private Integer idEmpresa;
+
+    @Transient
+    private String nombreEmpresa;
+
+    @Transient
     private String notas;
 
     public Oferta() {
@@ -33,6 +70,17 @@ public class Oferta {
         this.notas = notas;
     }
 
+    // Métodos helper de bidireccionalidad (Tema 5)
+    public void addEntrevista(Entrevista entrevista) {
+        entrevista.setOfertaObj(this);
+        this.entrevistas.add(entrevista);
+    }
+
+    public void addNota(Nota nota) {
+        nota.setOferta(this);
+        this.listaNotas.add(nota);
+    }
+
     public Integer getId() {
         return id;
     }
@@ -41,7 +89,22 @@ public class Oferta {
         this.id = id;
     }
 
+    public Empresa getEmpresa() {
+        return empresa;
+    }
+
+    public void setEmpresa(Empresa empresa) {
+        this.empresa = empresa;
+        if (empresa != null) {
+            this.idEmpresa = empresa.getId();
+            this.nombreEmpresa = empresa.getNombre();
+        }
+    }
+
     public Integer getIdEmpresa() {
+        if (empresa != null && empresa.getId() != null) {
+            return empresa.getId();
+        }
         return idEmpresa;
     }
 
@@ -50,6 +113,9 @@ public class Oferta {
     }
 
     public String getNombreEmpresa() {
+        if (empresa != null && empresa.getNombre() != null) {
+            return empresa.getNombre();
+        }
         return nombreEmpresa;
     }
 
@@ -105,11 +171,36 @@ public class Oferta {
         this.salario = salario;
     }
 
+    public List<Entrevista> getEntrevistas() {
+        return entrevistas;
+    }
+
+    public void setEntrevistas(List<Entrevista> entrevistas) {
+        this.entrevistas = entrevistas;
+    }
+
+    public List<Nota> getListaNotas() {
+        return listaNotas;
+    }
+
+    public void setListaNotas(List<Nota> listaNotas) {
+        this.listaNotas = listaNotas;
+    }
+
     public String getNotas() {
         return notas;
     }
 
     public void setNotas(String notas) {
         this.notas = notas;
+    }
+
+    @Override
+    public String toString() {
+        return "Oferta{" +
+                "id=" + id +
+                ", titulo='" + titulo + '\'' +
+                ", estado='" + estado + '\'' +
+                '}';
     }
 }
