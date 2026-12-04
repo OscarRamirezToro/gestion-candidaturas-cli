@@ -1,9 +1,8 @@
 package com.dam.jobtrack.controller;
 
 import com.dam.jobtrack.App.App;
-import com.dam.jobtrack.config.DatabaseConfig;
 import com.dam.jobtrack.model.Oferta;
-import com.dam.jobtrack.repository.OfertaRepositoryJdbc;
+import com.dam.jobtrack.repository.OfertaRepositoryJpa;
 import com.dam.jobtrack.service.OfertaService;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -42,8 +41,7 @@ public class ListadoOfertasController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // Inyección de servicio desacoplado
-        this.ofertaService = new OfertaService(new OfertaRepositoryJdbc(DatabaseConfig.getDataSource()), DatabaseConfig.getDataSource());
+        this.ofertaService = new OfertaService(new OfertaRepositoryJpa());
 
         configurarColumnas();
         configurarFiltros();

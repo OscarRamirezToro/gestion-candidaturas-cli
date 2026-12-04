@@ -1,10 +1,12 @@
 package com.dam.jobtrack.controller;
 
 import com.dam.jobtrack.App.App;
-import com.dam.jobtrack.config.DatabaseConfig;
-import com.dam.jobtrack.exception.DatabaseException;
+import com.dam.jobtrack.model.Empresa;
+import com.dam.jobtrack.model.Entrevista;
 import com.dam.jobtrack.model.EntrevistaResumen;
 import com.dam.jobtrack.model.Oferta;
+import com.dam.jobtrack.repository.EmpresaRepositoryJpa;
+import com.dam.jobtrack.repository.EntrevistaRepositoryJpa;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -16,11 +18,8 @@ import javafx.stage.Stage;
 
 import java.awt.Desktop;
 import java.net.URI;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.List;
 
 public class DetalleOfertaController {
 
@@ -45,6 +44,8 @@ public class DetalleOfertaController {
     private Oferta ofertaActual;
     private ListadoOfertasController listadoController;
     private final ObservableList<EntrevistaResumen> entrevistasData = FXCollections.observableArrayList();
+    private final EmpresaRepositoryJpa empresaRepository = new EmpresaRepositoryJpa();
+    private final EntrevistaRepositoryJpa entrevistaRepository = new EntrevistaRepositoryJpa();
 
     @FXML
     private void initialize() {
@@ -75,40 +76,22 @@ public class DetalleOfertaController {
     }
 
     private void cargarDatosEmpresaYEntrevistas(int idEmpresa, int idOferta) {
-        String sqlEmpresa = "SELECT nombre, sector, web FROM EMPRESA WHERE id = ?";
-        String sqlEntrevistas = "SELECT id, fecha, tipo, resultado, notas FROM ENTREVISTA WHERE id_oferta = ? ORDER BY fecha ASC";
+        empresaRepository.findById(idEmpresa).ifPresent((Empresa emp) -> {
+            lblEmpresaNombre.setText(emp.getNombre());
+            lblEmpresaSector.setText(emp.getSector() != null ? emp.getSector() : "-");
+            lblEmpresaWeb.setText(emp.getWeb() != null ? emp.getWeb() : "-");
+        });
 
-        try (Connection conn = DatabaseConfig.getConnection()) {
-            // 1. Cargar datos de empresa
-            try (PreparedStatement psEmp = conn.prepareStatement(sqlEmpresa)) {
-                psEmp.setInt(1, idEmpresa);
-                try (ResultSet rs = psEmp.executeQuery()) {
-                    if (rs.next()) {
-                        lblEmpresaNombre.setText(rs.getString("nombre"));
-                        lblEmpresaSector.setText(rs.getString("sector") != null ? rs.getString("sector") : "-");
-                        lblEmpresaWeb.setText(rs.getString("web") != null ? rs.getString("web") : "-");
-                    }
-                }
-            }
-
-            // 2. Cargar entrevistas asociadas
-            entrevistasData.clear();
-            try (PreparedStatement psEnt = conn.prepareStatement(sqlEntrevistas)) {
-                psEnt.setInt(1, idOferta);
-                try (ResultSet rs = psEnt.executeQuery()) {
-                    while (rs.next()) {
-                        entrevistasData.add(new EntrevistaResumen(
-                                rs.getInt("id"),
-                                rs.getDate("fecha").toLocalDate(),
-                                rs.getString("tipo"),
-                                rs.getString("resultado"),
-                                rs.getString("notas")
-                        ));
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            throw new DatabaseException("Error cargando detalle relacional de la oferta", e);
+        entrevistasData.clear();
+        List<Entrevista> entrevistas = entrevistaRepository.findByOferta(idOferta);
+        for (Entrevista ent : entrevistas) {
+            entrevistasData.add(new EntrevistaResumen(
+                    ent.getId(),
+                    ent.getFecha(),
+                    ent.getTipo(),
+                    ent.getResultado(),
+                    ent.getNotas()
+            ));
         }
     }
 

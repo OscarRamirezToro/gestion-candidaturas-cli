@@ -1,9 +1,8 @@
 package com.dam.jobtrack.controller;
 
-import com.dam.jobtrack.config.DatabaseConfig;
 import com.dam.jobtrack.exception.DatabaseException;
 import com.dam.jobtrack.model.Empresa;
-import com.dam.jobtrack.repository.EmpresaRepositoryJdbc;
+import com.dam.jobtrack.repository.EmpresaRepositoryJpa;
 import com.dam.jobtrack.service.ValidacionGestion;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -24,7 +23,7 @@ import java.time.LocalDate;
 import java.util.Locale;
 
 public final class GestionEmpresasController {
-    private final EmpresaRepositoryJdbc repositorio = new EmpresaRepositoryJdbc(DatabaseConfig.getDataSource());
+    private final EmpresaRepositoryJpa repositorio = new EmpresaRepositoryJpa();
     private final ObservableList<Empresa> empresas = FXCollections.observableArrayList();
 
     @FXML private TableView<Empresa> tabla;

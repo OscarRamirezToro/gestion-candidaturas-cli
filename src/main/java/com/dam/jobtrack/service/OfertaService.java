@@ -1,8 +1,12 @@
 package com.dam.jobtrack.service;
 
+import com.dam.jobtrack.config.HibernateUtil;
 import com.dam.jobtrack.exception.DatabaseException;
+import com.dam.jobtrack.model.Empresa;
+import com.dam.jobtrack.model.Nota;
 import com.dam.jobtrack.model.Oferta;
 import com.dam.jobtrack.repository.OfertaDAO;
+import jakarta.persistence.EntityManager;
 
 import javax.sql.DataSource;
 import java.io.BufferedReader;
@@ -11,12 +15,8 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
@@ -24,12 +24,15 @@ import java.util.Optional;
 public class OfertaService {
 
     private final OfertaDAO ofertaDAO;
-    private final DataSource dataSource;
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+    public OfertaService(OfertaDAO ofertaDAO) {
+        this.ofertaDAO = ofertaDAO;
+    }
+
+    @Deprecated
     public OfertaService(OfertaDAO ofertaDAO, DataSource dataSource) {
         this.ofertaDAO = ofertaDAO;
-        this.dataSource = dataSource;
     }
 
     public List<Oferta> obtenerTodas() {
@@ -75,90 +78,90 @@ public class OfertaService {
     }
 
     /**
-     * Importa masivamente postulaciones desde un fichero CSV delimitado por punto y coma (;) o comas (,).
-     * Ejecuta toda la inserción dentro de una única transacción ACID: si falla una fila, se cancela todo.
-     * Formato esperado por línea: Titulo;NombreEmpresa;Estado;Fecha(dd/MM/yyyy);Salario;Notas
+     * Importa masivamente postulaciones desde un fichero CSV dentro de una única transacción JPA.
+     * Si falla una fila, se revierte toda la importación mediante rollback().
      */
     public int importarDesdeCsv(String rutaCsv) {
         int registrosImportados = 0;
+        EntityManager em = HibernateUtil.getEntityManager();
 
-        try (BufferedReader br = Files.newBufferedReader(Path.of(rutaCsv), StandardCharsets.UTF_8);
-             Connection conn = dataSource.getConnection()) {
+        try (BufferedReader br = Files.newBufferedReader(Path.of(rutaCsv), StandardCharsets.UTF_8)) {
+            em.getTransaction().begin();
 
-            conn.setAutoCommit(false); // Iniciar transacción manual
-
-            try {
-                String linea = br.readLine();
-                if (linea != null && linea.startsWith("\uFEFF")) {
-                    linea = linea.substring(1);
-                }
-                for (; linea != null; linea = br.readLine()) {
-                    if (linea.isBlank() || linea.startsWith("#") || linea.toLowerCase().startsWith("titulo")) {
-                        continue; // Omitir líneas vacías, comentarios o cabeceras
-                    }
-
-                    String[] campos = linea.contains(";") ? linea.split(";") : linea.split(",");
-                    if (campos.length < 4) {
-                        continue;
-                    }
-
-                    String titulo = campos[0].trim();
-                    String nombreEmpresa = campos[1].trim();
-                    String estado = campos[2].trim();
-                    LocalDate fecha = LocalDate.parse(campos[3].trim(), FORMATO_FECHA);
-                    BigDecimal salario = (campos.length > 4 && !campos[4].isBlank())
-                            ? new BigDecimal(campos[4].trim())
-                            : null;
-                    String notas = (campos.length > 5) ? campos[5].trim() : "";
-
-                    // 1. Obtener o insertar la empresa vinculada dentro de la transacción
-                    int idEmpresa = obtenerOInsertarEmpresaTransaccional(conn, nombreEmpresa);
-
-                    // 2. Registrar la oferta asociada
-                    Oferta nuevaOferta = new Oferta(null, idEmpresa, titulo, "", estado, fecha, "", salario, notas);
-                    ofertaDAO.guardarOfertaConTransaccion(conn, nuevaOferta);
-
-                    registrosImportados++;
-                }
-
-                conn.commit(); // Confirmar transacción completa
-                return registrosImportados;
-
-            } catch (Exception e) {
-                conn.rollback(); // Rollback total ante cualquier inconsistencia
-                throw new DatabaseException("Error durante la importación CSV. Transacción revertida.", e);
+            String linea = br.readLine();
+            if (linea != null && linea.startsWith("\uFEFF")) {
+                linea = linea.substring(1);
             }
 
-        } catch (IOException | SQLException e) {
+            for (; linea != null; linea = br.readLine()) {
+                if (linea.isBlank() || linea.startsWith("#") || linea.toLowerCase().startsWith("titulo")) {
+                    continue;
+                }
+
+                String[] campos = linea.contains(";") ? linea.split(";") : linea.split(",");
+                if (campos.length < 4) {
+                    continue;
+                }
+
+                String titulo = campos[0].trim();
+                String nombreEmpresa = campos[1].trim();
+                String estado = campos[2].trim();
+                LocalDate fecha = LocalDate.parse(campos[3].trim(), FORMATO_FECHA);
+                BigDecimal salario = (campos.length > 4 && !campos[4].isBlank())
+                        ? new BigDecimal(campos[4].trim())
+                        : null;
+                String notas = (campos.length > 5) ? campos[5].trim() : "";
+
+                Empresa empresa = obtenerOInsertarEmpresaJpa(em, nombreEmpresa);
+
+                Oferta nuevaOferta = new Oferta();
+                nuevaOferta.setEmpresa(empresa);
+                nuevaOferta.setTitulo(titulo);
+                nuevaOferta.setDescripcion("");
+                nuevaOferta.setEstado(estado);
+                nuevaOferta.setFechaPostulacion(fecha);
+                nuevaOferta.setEnlace("");
+                nuevaOferta.setSalario(salario);
+
+                if (!notas.isBlank()) {
+                    nuevaOferta.addNota(new Nota(nuevaOferta, notas, LocalDateTime.now()));
+                }
+
+                em.persist(nuevaOferta);
+                registrosImportados++;
+            }
+
+            em.getTransaction().commit();
+            return registrosImportados;
+
+        } catch (IOException e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
             throw new DatabaseException("Error al procesar el archivo CSV de importación", e);
+        } catch (RuntimeException e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw new DatabaseException("Error durante la importación CSV. Transacción revertida.", e);
+        } finally {
+            em.close();
         }
     }
 
-    private int obtenerOInsertarEmpresaTransaccional(Connection conn, String nombreEmpresa) throws SQLException {
-        String sqlBuscar = "SELECT id FROM EMPRESA WHERE nombre = ?";
-        try (PreparedStatement psBuscar = conn.prepareStatement(sqlBuscar)) {
-            psBuscar.setString(1, nombreEmpresa);
-            try (ResultSet rs = psBuscar.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt("id");
-                }
-            }
+    private Empresa obtenerOInsertarEmpresaJpa(EntityManager em, String nombreEmpresa) {
+        List<Empresa> existentes = em.createQuery(
+                        "FROM Empresa e WHERE LOWER(e.nombre) = LOWER(:nombre)", Empresa.class)
+                .setParameter("nombre", nombreEmpresa)
+                .getResultList();
+
+        if (!existentes.isEmpty()) {
+            return existentes.get(0);
         }
 
-        // Si no existe, se inserta una básica
-        String sqlInsertar = "INSERT INTO EMPRESA (nombre, sector, web, fechaRegistro) VALUES (?, 'Tecnología', '', ?)";
-        try (PreparedStatement psInsertar = conn.prepareStatement(sqlInsertar, Statement.RETURN_GENERATED_KEYS)) {
-            psInsertar.setString(1, nombreEmpresa);
-            psInsertar.setDate(2, java.sql.Date.valueOf(LocalDate.now()));
-            psInsertar.executeUpdate();
-
-            try (ResultSet keys = psInsertar.getGeneratedKeys()) {
-                if (keys.next()) {
-                    return keys.getInt(1);
-                }
-            }
-        }
-        throw new SQLException("No se pudo obtener ni generar el ID para la empresa: " + nombreEmpresa);
+        Empresa nueva = new Empresa(null, nombreEmpresa, "Tecnología", "", LocalDate.now());
+        em.persist(nueva);
+        return nueva;
     }
 
     private void validarOferta(Oferta oferta) {

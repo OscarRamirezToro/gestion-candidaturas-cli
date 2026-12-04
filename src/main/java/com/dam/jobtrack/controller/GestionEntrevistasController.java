@@ -1,11 +1,10 @@
 package com.dam.jobtrack.controller;
 
-import com.dam.jobtrack.config.DatabaseConfig;
 import com.dam.jobtrack.exception.DatabaseException;
 import com.dam.jobtrack.model.Entrevista;
 import com.dam.jobtrack.model.Oferta;
-import com.dam.jobtrack.repository.EntrevistaRepositoryJdbc;
-import com.dam.jobtrack.repository.OfertaRepositoryJdbc;
+import com.dam.jobtrack.repository.EntrevistaRepositoryJpa;
+import com.dam.jobtrack.repository.OfertaRepositoryJpa;
 import com.dam.jobtrack.service.ValidacionGestion;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -31,8 +30,8 @@ public final class GestionEntrevistasController {
         }
     }
 
-    private final EntrevistaRepositoryJdbc repositorio = new EntrevistaRepositoryJdbc(DatabaseConfig.getDataSource());
-    private final OfertaRepositoryJdbc ofertas = new OfertaRepositoryJdbc(DatabaseConfig.getDataSource());
+    private final EntrevistaRepositoryJpa repositorio = new EntrevistaRepositoryJpa();
+    private final OfertaRepositoryJpa ofertas = new OfertaRepositoryJpa();
     private Integer ofertaDetalleId;
 
     @FXML private TableView<Entrevista> tabla;

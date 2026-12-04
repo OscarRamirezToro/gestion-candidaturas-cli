@@ -1,10 +1,10 @@
 package com.dam.jobtrack.controller;
 
-import com.dam.jobtrack.config.DatabaseConfig;
-import com.dam.jobtrack.exception.DatabaseException;
+import com.dam.jobtrack.model.Empresa;
 import com.dam.jobtrack.model.EmpresaOpcion;
 import com.dam.jobtrack.model.Oferta;
-import com.dam.jobtrack.repository.OfertaRepositoryJdbc;
+import com.dam.jobtrack.repository.EmpresaRepositoryJpa;
+import com.dam.jobtrack.repository.OfertaRepositoryJpa;
 import com.dam.jobtrack.service.OfertaService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -13,11 +13,8 @@ import javafx.scene.control.*;
 import javafx.stage.Stage;
 
 import java.math.BigDecimal;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.List;
 
 public class FormularioOfertaController {
 
@@ -35,13 +32,12 @@ public class FormularioOfertaController {
     private Oferta ofertaEdicion;
     private ListadoOfertasController listadoController;
     private OfertaService ofertaService;
+    private EmpresaRepositoryJpa empresaRepository;
 
     @FXML
     private void initialize() {
-        this.ofertaService = new OfertaService(
-                new OfertaRepositoryJdbc(DatabaseConfig.getDataSource()),
-                DatabaseConfig.getDataSource()
-        );
+        this.ofertaService = new OfertaService(new OfertaRepositoryJpa());
+        this.empresaRepository = new EmpresaRepositoryJpa();
 
         comboEstado.setItems(FXCollections.observableArrayList("Enviada", "En proceso", "Aceptada", "Rechazada"));
         comboEstado.setValue("Enviada");
@@ -49,7 +45,6 @@ public class FormularioOfertaController {
 
         cargarEmpresasDisponibles();
 
-        // Diseño defensivo: deshabilitar botón Guardar si falta título o empresa (Tema 1 y Tema 2)
         btnGuardar.disableProperty().bind(
                 txtTitulo.textProperty().isEmpty()
                         .or(comboEmpresa.valueProperty().isNull())
@@ -58,19 +53,11 @@ public class FormularioOfertaController {
 
     private void cargarEmpresasDisponibles() {
         ObservableList<EmpresaOpcion> opciones = FXCollections.observableArrayList();
-        String sql = "SELECT id, nombre FROM EMPRESA ORDER BY nombre ASC";
-
-        try (Connection conn = DatabaseConfig.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql);
-             ResultSet rs = pstmt.executeQuery()) {
-
-            while (rs.next()) {
-                opciones.add(new EmpresaOpcion(rs.getInt("id"), rs.getString("nombre")));
-            }
-            comboEmpresa.setItems(opciones);
-        } catch (SQLException e) {
-            throw new DatabaseException("No se pudo cargar el listado de empresas", e);
+        List<Empresa> empresas = empresaRepository.findAll();
+        for (Empresa emp : empresas) {
+            opciones.add(new EmpresaOpcion(emp.getId(), emp.getNombre()));
         }
+        comboEmpresa.setItems(opciones);
     }
 
     public void setDatos(Oferta oferta, ListadoOfertasController listadoController) {
@@ -90,7 +77,6 @@ public class FormularioOfertaController {
                 txtSalario.setText(oferta.getSalario().toPlainString());
             }
 
-            // Seleccionar empresa correspondiente en el ComboBox
             comboEmpresa.getItems().stream()
                     .filter(emp -> emp.id().equals(oferta.getIdEmpresa()))
                     .findFirst()
@@ -136,6 +122,7 @@ public class FormularioOfertaController {
                 ofertaService.registrarOferta(nueva);
             } else {
                 ofertaEdicion.setIdEmpresa(empresaSeleccionada.id());
+                ofertaEdicion.setNombreEmpresa(empresaSeleccionada.nombre());
                 ofertaEdicion.setTitulo(titulo);
                 ofertaEdicion.setDescripcion(descripcion);
                 ofertaEdicion.setEstado(estado);

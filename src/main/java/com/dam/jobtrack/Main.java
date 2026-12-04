@@ -10,7 +10,7 @@ import com.dam.jobtrack.view.ConsoleView;
 import java.nio.file.Path;
 
 /**
- * Sistema de Gestión de Candidaturas - v1.0
+ * Sistema de Gestión de Candidaturas - v3.0
  * Módulo: Acceso a Datos & Desarrollo de Interfaces (2º DAM)
  *
  * Equipo:
