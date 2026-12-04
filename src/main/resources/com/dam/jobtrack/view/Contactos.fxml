@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- JobTrack. Juan Antonio Moreno Hevilla y Óscar Ramírez Toro. -->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.dam.jobtrack.controller.ContactosController"
+            stylesheets="@estilos.css" styleClass="modulo-v3" prefWidth="1040" prefHeight="680">
+    <padding><Insets top="22" right="24" bottom="20" left="24"/></padding>
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label text="Contactos profesionales" styleClass="titulo-pantalla"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Cerrar" styleClass="btn-secondary" onAction="#cerrar" cancelButton="true"/>
+        </HBox>
+    </top>
+    <center>
+        <HBox spacing="18">
+            <BorderPane.margin><Insets top="18" bottom="12"/></BorderPane.margin>
+            <VBox spacing="12" HBox.hgrow="ALWAYS">
+                <Button text="+ Nuevo contacto" styleClass="btn-primary" onAction="#nuevo"/>
+                <TableView fx:id="tabla" VBox.vgrow="ALWAYS" accessibleText="Contactos registrados">
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colNombre" text="Nombre" prefWidth="155"/>
+                        <TableColumn fx:id="colEmpresa" text="Empresa" prefWidth="125"/>
+                        <TableColumn fx:id="colPuesto" text="Puesto" prefWidth="140"/>
+                        <TableColumn fx:id="colEmail" text="Correo" prefWidth="175"/>
+                    </columns>
+                    <placeholder><Label text="No hay contactos que mostrar."/></placeholder>
+                </TableView>
+                <Button fx:id="borrar" text="Borrar contacto" styleClass="btn-danger" onAction="#borrar"/>
+            </VBox>
+            <ScrollPane fitToWidth="true" minWidth="295" prefWidth="355" styleClass="panel-formulario">
+                <VBox spacing="8">
+                    <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
+                    <Label fx:id="titulo" text="Nuevo contacto" styleClass="titulo-seccion"/>
+                    <Label text="Los campos con * son obligatorios." styleClass="texto-secundario"/>
+                    <Label text="Nombre *"/>
+                    <TextField fx:id="nombre" accessibleText="Nombre completo del contacto"/>
+                    <Label text="Correo electrónico *"/>
+                    <TextField fx:id="email" accessibleText="Correo electrónico"/>
+                    <Label text="Teléfono"/>
+                    <TextField fx:id="telefono" accessibleText="Teléfono"/>
+                    <Label text="Empresa *"/>
+                    <ComboBox fx:id="empresa" accessibleText="Empresa del contacto" maxWidth="Infinity"/>
+                    <Label text="Puesto"/>
+                    <TextField fx:id="puesto" accessibleText="Puesto"/>
+                    <Label text="Fecha del último contacto *"/>
+                    <DatePicker fx:id="fechaContacto" editable="false" maxWidth="Infinity"
+                                accessibleText="Fecha del último contacto" accessibleHelp="Abre el calendario para elegir la fecha."/>
+                    <Label text="Notas"/>
+                    <TextArea fx:id="notas" prefRowCount="2" wrapText="true" accessibleText="Notas del contacto"/>
+                    <Button fx:id="guardar" text="Guardar" styleClass="btn-primary" onAction="#guardar"/>
+                </VBox>
+            </ScrollPane>
+        </HBox>
+    </center>
+    <bottom><Label fx:id="aviso" wrapText="true" styleClass="texto-secundario"/></bottom>
+</BorderPane>

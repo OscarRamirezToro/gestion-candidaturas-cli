@@ -107,6 +107,11 @@ public class ListadoOfertasController implements Initializable {
     }
 
     @FXML
+    private void handleAbrirContactos() {
+        App.abrirVentanaContactos();
+    }
+
+    @FXML
     private void handleNuevaOferta() {
         App.abrirFormularioOferta(null, this);
     }

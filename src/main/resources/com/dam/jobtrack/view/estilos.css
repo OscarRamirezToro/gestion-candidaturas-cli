@@ -77,3 +77,52 @@
     -fx-background-color: #F8FAFC;
     -fx-border-color: transparent transparent #E2E8F0 transparent;
 }
+
+.modulo-v3 {
+    -fx-focus-color: #2563EB;
+    -fx-faint-focus-color: #DBEAFE;
+    -fx-font-size: 14px;
+}
+
+.titulo-pantalla {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F172A;
+}
+
+.titulo-seccion {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F172A;
+}
+
+.texto-secundario {
+    -fx-text-fill: #475569;
+}
+
+.panel-formulario {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 10px;
+}
+
+.panel-formulario > .viewport {
+    -fx-background-color: #FFFFFF;
+}
+
+.modulo-v3 .button {
+    -fx-min-height: 40px;
+    -fx-border-width: 2px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 7px;
+    -fx-border-insets: -3px;
+}
+
+.modulo-v3 .button:focused {
+    -fx-border-color: #2563EB;
+}
+
+.modulo-v3 .table-view .column-header {
+    -fx-background-color: #E2E8F0;
+}
