@@ -1,5 +1,7 @@
 package com.dam.jobtrack.App;
 
+import com.dam.jobtrack.config.DatabaseConfig;
+import com.dam.jobtrack.config.HibernateUtil;
 import com.dam.jobtrack.controller.DetalleOfertaController;
 import com.dam.jobtrack.controller.FormularioOfertaController;
 import com.dam.jobtrack.controller.GestionEntrevistasController;
@@ -118,5 +120,14 @@ public class App extends Application {
 
     public static void main(String[] args) {
         launch(args);
+    }
+
+    @Override
+    public void stop() {
+        try {
+            HibernateUtil.shutdown();
+        } finally {
+            DatabaseConfig.close();
+        }
     }
 }
