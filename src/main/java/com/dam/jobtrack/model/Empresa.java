@@ -29,7 +29,7 @@ public class Empresa implements Serializable {
     @OneToMany(mappedBy = "empresa", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Oferta> ofertas = new ArrayList<>();
 
-    @OneToMany(mappedBy = "empresa", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "empresa")
     private List<Contacto> contactos = new ArrayList<>();
 
     public Empresa() {

@@ -2,6 +2,7 @@ package com.dam.jobtrack.model;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "CONTACTO")
@@ -11,21 +12,27 @@ public class Contacto implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_empresa", nullable = false)
     private Empresa empresa;
 
-    @Column(name = "nombre", nullable = false)
+    @Column(name = "nombre", nullable = false, length = 150)
     private String nombre;
 
-    @Column(name = "cargo")
+    @Column(name = "puesto", length = 150)
     private String cargo;
 
-    @Column(name = "email")
+    @Column(name = "email", nullable = false, length = 254)
     private String email;
 
-    @Column(name = "telefono")
+    @Column(name = "telefono", length = 40)
     private String telefono;
+
+    @Column(name = "fechaContacto", nullable = false)
+    private LocalDate fechaContacto;
+
+    @Column(name = "notas", columnDefinition = "TEXT")
+    private String notas;
 
     public Contacto() {
     }
@@ -84,6 +91,22 @@ public class Contacto implements Serializable {
 
     public void setTelefono(String telefono) {
         this.telefono = telefono;
+    }
+
+    public LocalDate getFechaContacto() {
+        return fechaContacto;
+    }
+
+    public void setFechaContacto(LocalDate fechaContacto) {
+        this.fechaContacto = fechaContacto;
+    }
+
+    public String getNotas() {
+        return notas;
+    }
+
+    public void setNotas(String notas) {
+        this.notas = notas;
     }
 
     @Override
