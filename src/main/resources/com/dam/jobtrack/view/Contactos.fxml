@@ -33,29 +33,40 @@
                 </TableView>
                 <Button fx:id="borrar" text="Borrar contacto" styleClass="btn-danger" onAction="#borrar"/>
             </VBox>
-            <ScrollPane fitToWidth="true" minWidth="295" prefWidth="355" styleClass="panel-formulario">
-                <VBox spacing="8">
-                    <padding><Insets top="16" right="18" bottom="16" left="18"/></padding>
-                    <Label fx:id="titulo" text="Nuevo contacto" styleClass="titulo-seccion"/>
-                    <Label text="Los campos con * son obligatorios." styleClass="texto-secundario"/>
-                    <Label text="Nombre *"/>
-                    <TextField fx:id="nombre" accessibleText="Nombre completo del contacto"/>
-                    <Label text="Correo electrónico *"/>
-                    <TextField fx:id="email" accessibleText="Correo electrónico"/>
-                    <Label text="Teléfono"/>
-                    <TextField fx:id="telefono" accessibleText="Teléfono"/>
-                    <Label text="Empresa *"/>
-                    <ComboBox fx:id="empresa" accessibleText="Empresa del contacto" maxWidth="Infinity"/>
-                    <Label text="Puesto"/>
-                    <TextField fx:id="puesto" accessibleText="Puesto"/>
-                    <Label text="Fecha del último contacto *"/>
-                    <DatePicker fx:id="fechaContacto" editable="false" maxWidth="Infinity"
-                                accessibleText="Fecha del último contacto" accessibleHelp="Abre el calendario para elegir la fecha."/>
-                    <Label text="Notas"/>
-                    <TextArea fx:id="notas" prefRowCount="2" wrapText="true" accessibleText="Notas del contacto"/>
+            <VBox minWidth="295" prefWidth="355" styleClass="panel-formulario">
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" styleClass="formulario-scroll">
+                    <VBox spacing="6">
+                        <padding><Insets top="16" right="18" bottom="8" left="18"/></padding>
+                        <Label fx:id="titulo" text="Nuevo contacto" styleClass="titulo-seccion"/>
+                        <Label text="Los campos con * son obligatorios." styleClass="texto-secundario"/>
+                        <Label text="Nombre *"/>
+                        <TextField fx:id="nombre" accessibleText="Nombre completo del contacto"/>
+                        <Label text="Correo electrónico *"/>
+                        <TextField fx:id="email" accessibleText="Correo electrónico"/>
+                        <Label text="Empresa *"/>
+                        <ComboBox fx:id="empresa" accessibleText="Empresa del contacto" maxWidth="Infinity"/>
+                        <HBox spacing="8">
+                            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                <Label text="Teléfono"/>
+                                <TextField fx:id="telefono" accessibleText="Teléfono" prefColumnCount="8"/>
+                            </VBox>
+                            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                <Label text="Puesto"/>
+                                <TextField fx:id="puesto" accessibleText="Puesto" prefColumnCount="8"/>
+                            </VBox>
+                        </HBox>
+                        <Label text="Fecha del último contacto *"/>
+                        <DatePicker fx:id="fechaContacto" editable="false" maxWidth="Infinity"
+                                    accessibleText="Fecha del último contacto" accessibleHelp="Abre el calendario para elegir la fecha."/>
+                        <Label text="Notas"/>
+                        <TextArea fx:id="notas" prefRowCount="2" wrapText="true" accessibleText="Notas del contacto"/>
+                    </VBox>
+                </ScrollPane>
+                <HBox alignment="CENTER_RIGHT">
+                    <padding><Insets top="10" right="18" bottom="12" left="18"/></padding>
                     <Button fx:id="guardar" text="Guardar" styleClass="btn-primary" onAction="#guardar"/>
-                </VBox>
-            </ScrollPane>
+                </HBox>
+            </VBox>
         </HBox>
     </center>
     <bottom><Label fx:id="aviso" wrapText="true" styleClass="texto-secundario"/></bottom>

@@ -35,6 +35,18 @@ Los siguientes cinco commits recogen los cambios de Juan Antonio en la v2.0.
 | [Búsqueda de empresas](https://github.com/juananmh-ui/gestion-candidaturas-cli/commit/674034ee3709115385f0ea400ea3e5cf4d6438ed) | Permite buscar por nombre o sector sin distinguir tildes ni mayúsculas, conserva el filtro al guardar e incorpora un botón para limpiarlo. |
 | [Historial de entrevistas](https://github.com/juananmh-ui/gestion-candidaturas-cli/commit/5171d0c0032d47465d077db9fd699d23f5a22b18) | Muestra la empresa en el listado general y usa «Pendiente» en ambas vistas cuando aún no hay resultado. El detalle recarga el historial al cerrar la gestión de entrevistas. |
 
+## Desarrollo de la v3.0
+
+La rama `codex/v3-aportacion-juan` reúne la base Hibernate de Óscar Ramírez Toro y las aportaciones de Juan Antonio Moreno Hevilla a Contactos, Notas y Estadísticas.
+
+1. Abre el proyecto Maven con JDK 24 o superior y configura MySQL con `config.properties`.
+2. Ejecuta [schema.sql](src/main/resources/com/dam/jobtrack/schema.sql) si la base parte de cero. Con la v2 cerrada, ejecuta [schema-v3.sql](src/main/resources/com/dam/jobtrack/schema-v3.sql) en esa misma base. La migración convierte las notas anteriores en registros de `NOTA` y les asigna la fecha de postulación.
+3. Ejecuta `mvn test` para comprobar los servicios y `mvn javafx:run` para abrir la aplicación. En el menú lateral están **Contactos** y **Estadísticas**.
+
+La pantalla de notas del detalle puede usar `NotasService` con `listarPorOferta(idOferta)`, `guardar(idOferta, datos)` y `borrar(idOferta, idNota)`. Para crear una nota se pasa `id=null` en los datos.
+
+[Planificación y desarrollo asistido de la v3.0](docs/plan-desarrollo-v3.md)
+
 ## Ejecutar la v2.0
 
 1. Abre el proyecto Maven en IntelliJ IDEA con un JDK 17 o superior.

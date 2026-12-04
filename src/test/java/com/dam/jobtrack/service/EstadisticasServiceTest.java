@@ -27,6 +27,8 @@ class EstadisticasServiceTest extends PruebaHibernate {
         assertEquals(50.0, resumen.porcentajeExito());
         assertEquals(List.of(new Recuento("Lumen Software", 2), new Recuento("Órbita Digital", 2)),
                 resumen.porEmpresa());
+        assertEquals(3, resumen.porEstado().size());
+        assertEquals(new Recuento("Aceptada", 2), resumen.porEstado().getFirst());
         assertTrue(resumen.porEstado().contains(new Recuento("En proceso", 1)));
         assertEquals(List.of(new Recuento("2025-11", 1), new Recuento("2026-11", 2), new Recuento("2026-12", 1)),
                 resumen.porMes());

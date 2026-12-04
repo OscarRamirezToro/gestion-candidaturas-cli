@@ -1,5 +1,5 @@
 .root {
-    -fx-font-family: "Segoe UI", "Inter", sans-serif;
+    -fx-font-family: "Inter";
     -fx-background-color: #F8FAFC;
 }
 
@@ -25,6 +25,28 @@
 .sidebar-btn:hover {
     -fx-background-color: #334155;
     -fx-text-fill: #FFFFFF;
+}
+
+.sidebar-btn:focused {
+    -fx-background-color: #334155;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #93C5FD;
+    -fx-border-radius: 6px;
+    -fx-border-insets: -1px;
+}
+
+.sidebar-activo {
+    -fx-background-color: #334155;
+    -fx-background-radius: 6px;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10px 15px;
+}
+
+.sidebar-equipo {
+    -fx-text-fill: #CBD5E1;
+    -fx-font-size: 11px;
 }
 
 .btn-primary {
@@ -107,7 +129,8 @@
     -fx-border-radius: 10px;
 }
 
-.panel-formulario > .viewport {
+.formulario-scroll,
+.formulario-scroll > .viewport {
     -fx-background-color: #FFFFFF;
 }
 
@@ -123,6 +146,29 @@
     -fx-border-color: #2563EB;
 }
 
+.modulo-v3 .btn-danger {
+    -fx-text-fill: #991B1B;
+}
+
 .modulo-v3 .table-view .column-header {
     -fx-background-color: #E2E8F0;
+}
+
+.modulo-v3 .tab-pane .tab-header-background {
+    -fx-background-color: #E2E8F0;
+}
+
+.modulo-v3 .tab-pane .tab {
+    -fx-background-color: #F1F5F9;
+    -fx-background-insets: 0 2px 0 0;
+    -fx-background-radius: 6px 6px 0 0;
+}
+
+.modulo-v3 .tab-pane .tab:selected {
+    -fx-background-color: #FFFFFF;
+}
+
+.modulo-v3 .tab-pane .tab:selected .tab-label {
+    -fx-text-fill: #1D4ED8;
+    -fx-font-weight: bold;
 }

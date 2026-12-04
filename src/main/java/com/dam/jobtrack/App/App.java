@@ -28,7 +28,7 @@ public class App extends Application {
         FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/dam/jobtrack/view/listadoOfertas.fxml"));
         Parent root = loader.load();
         Scene scene = new Scene(root);
-        stage.setTitle("JobTrack - Sistema de Gestión de Candidaturas (v2.0)");
+        stage.setTitle("JobTrack - Sistema de Gestión de Candidaturas (v3.0)");
         stage.setScene(scene);
         stage.setMinWidth(950);
         stage.setMinHeight(600);
@@ -76,20 +76,23 @@ public class App extends Application {
     }
 
     public static void abrirVentanaEmpresas() {
-        try {
-            Parent vista = FXMLLoader.load(App.class.getResource("/com/dam/jobtrack/view/GestionEmpresas.fxml"));
-            mostrarGestion(vista, "Gestión de empresas", primaryStage);
-        } catch (IOException error) {
-            mostrarErrorGestion("No se pudo abrir la gestión de empresas.", primaryStage);
-        }
+        abrirGestion("GestionEmpresas.fxml", "Gestión de empresas", "No se pudo abrir la gestión de empresas.");
     }
 
     public static void abrirVentanaContactos() {
+        abrirGestion("Contactos.fxml", "Contactos profesionales", "No se pudo abrir la gestión de contactos.");
+    }
+
+    public static void abrirVentanaEstadisticas() {
+        abrirGestion("Estadisticas.fxml", "Estadísticas de candidaturas", "No se pudo abrir el panel de estadísticas.");
+    }
+
+    private static void abrirGestion(String archivo, String titulo, String aviso) {
         try {
-            Parent vista = FXMLLoader.load(App.class.getResource("/com/dam/jobtrack/view/Contactos.fxml"));
-            mostrarGestion(vista, "Contactos profesionales", primaryStage);
+            Parent vista = FXMLLoader.load(App.class.getResource("/com/dam/jobtrack/view/" + archivo));
+            mostrarGestion(vista, titulo, primaryStage);
         } catch (IOException error) {
-            mostrarErrorGestion("No se pudo abrir la gestión de contactos.", primaryStage);
+            mostrarErrorGestion(aviso, primaryStage);
         }
     }
 

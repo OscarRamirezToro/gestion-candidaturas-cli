@@ -11,15 +11,16 @@
                 <Insets bottom="20.0" left="15.0" right="15.0" top="25.0" />
             </padding>
             <children>
-                <Label styleClass="sidebar-title" text="JobTrack v2.0" />
+                <Label styleClass="sidebar-title" text="JobTrack v3.0" />
                 <Separator opacity="0.2" />
-                <Button maxWidth="Infinity" styleClass="sidebar-btn" text="📋 Ofertas" />
+                <Label maxWidth="Infinity" styleClass="sidebar-activo" text="📋 Ofertas" accessibleText="Sección actual, Ofertas" />
                 <Button maxWidth="Infinity" onAction="#handleAbrirEmpresas" styleClass="sidebar-btn" text="🏢 Empresas" />
                 <Button maxWidth="Infinity" onAction="#handleAbrirEntrevistas" styleClass="sidebar-btn" text="📅 Entrevistas" />
                 <Button maxWidth="Infinity" onAction="#handleAbrirContactos" styleClass="sidebar-btn" text="Contactos" />
+                <Button maxWidth="Infinity" onAction="#handleAbrirEstadisticas" styleClass="sidebar-btn" text="Estadísticas" />
                 <Region VBox.vgrow="ALWAYS" />
-                <Label style="-fx-text-fill: #64748B; -fx-font-size: 11px;" text="Óscar Ramírez Toro" />
-                <Label style="-fx-text-fill: #64748B; -fx-font-size: 11px;" text="Juan A. Moreno Hevilla" />
+                <Label styleClass="sidebar-equipo" text="Óscar Ramírez Toro" />
+                <Label styleClass="sidebar-equipo" text="Juan Antonio Moreno Hevilla" />
             </children>
         </VBox>
     </left>
