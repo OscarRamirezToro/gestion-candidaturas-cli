@@ -1,13 +1,17 @@
 package com.dam.jobtrack.controller;
 
 import com.dam.jobtrack.App.App;
+import com.dam.jobtrack.exception.DatabaseException;
 import com.dam.jobtrack.model.Empresa;
 import com.dam.jobtrack.model.Entrevista;
 import com.dam.jobtrack.model.EntrevistaResumen;
+import com.dam.jobtrack.model.Nota;
 import com.dam.jobtrack.model.Oferta;
 import com.dam.jobtrack.repository.EmpresaRepositoryJpa;
 import com.dam.jobtrack.repository.EntrevistaRepositoryJpa;
+import com.dam.jobtrack.repository.NotaRepositoryJpa;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -19,9 +23,14 @@ import javafx.stage.Stage;
 import java.awt.Desktop;
 import java.net.URI;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 public class DetalleOfertaController {
+
+    private static final DateTimeFormatter FORMATO_FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @FXML private Label lblTituloOferta;
     @FXML private Label lblSubtituloOferta;
@@ -29,7 +38,6 @@ public class DetalleOfertaController {
     @FXML private Label lblSalario;
     @FXML private Hyperlink linkEnlace;
     @FXML private TextArea txtDescripcion;
-    @FXML private TextArea txtNotas;
 
     @FXML private Label lblEmpresaNombre;
     @FXML private Label lblEmpresaSector;
@@ -41,11 +49,24 @@ public class DetalleOfertaController {
     @FXML private TableColumn<EntrevistaResumen, String> colEntResultado;
     @FXML private TableColumn<EntrevistaResumen, String> colEntNotas;
 
+    @FXML private Tab tabNotas;
+    @FXML private TextField txtNuevaNota;
+    @FXML private Button btnAgregarNota;
+    @FXML private Button btnEditarNota;
+    @FXML private Button btnEliminarNota;
+    @FXML private TableView<Nota> tablaNotas;
+    @FXML private TableColumn<Nota, String> colNotaFecha;
+    @FXML private TableColumn<Nota, String> colNotaContenido;
+
     private Oferta ofertaActual;
     private ListadoOfertasController listadoController;
+
     private final ObservableList<EntrevistaResumen> entrevistasData = FXCollections.observableArrayList();
+    private final ObservableList<Nota> notasData = FXCollections.observableArrayList();
+
     private final EmpresaRepositoryJpa empresaRepository = new EmpresaRepositoryJpa();
     private final EntrevistaRepositoryJpa entrevistaRepository = new EntrevistaRepositoryJpa();
+    private final NotaRepositoryJpa notaRepository = new NotaRepositoryJpa();
 
     @FXML
     private void initialize() {
@@ -56,6 +77,20 @@ public class DetalleOfertaController {
         ));
         colEntNotas.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().notas()));
         tablaEntrevistas.setItems(entrevistasData);
+
+        colNotaFecha.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().getFechaCreacion() != null
+                        ? cell.getValue().getFechaCreacion().format(FORMATO_FECHA_HORA)
+                        : "-"
+        ));
+        colNotaContenido.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getContenido()));
+        tablaNotas.setItems(notasData);
+
+        // Property bindings para habilitar/deshabilitar botones y actualizar el contador de la pestaña
+        btnAgregarNota.disableProperty().bind(txtNuevaNota.textProperty().isEmpty());
+        btnEditarNota.disableProperty().bind(tablaNotas.getSelectionModel().selectedItemProperty().isNull());
+        btnEliminarNota.disableProperty().bind(tablaNotas.getSelectionModel().selectedItemProperty().isNull());
+        tabNotas.textProperty().bind(Bindings.concat("Notas de Seguimiento (", Bindings.size(notasData), ")"));
     }
 
     public void setOferta(Oferta oferta, ListadoOfertasController listadoController) {
@@ -70,9 +105,9 @@ public class DetalleOfertaController {
         lblSalario.setText(oferta.getSalario() != null ? oferta.getSalario() + " € / año" : "No especificado");
         linkEnlace.setText((oferta.getEnlace() != null && !oferta.getEnlace().isBlank()) ? oferta.getEnlace() : "Sin enlace");
         txtDescripcion.setText(oferta.getDescripcion() != null ? oferta.getDescripcion() : "");
-        txtNotas.setText(oferta.getNotas() != null ? oferta.getNotas() : "");
 
         cargarDatosEmpresaYEntrevistas(oferta.getIdEmpresa(), oferta.getId());
+        cargarNotas(oferta.getId());
     }
 
     private void cargarDatosEmpresaYEntrevistas(int idEmpresa, int idOferta) {
@@ -92,6 +127,75 @@ public class DetalleOfertaController {
                     ent.getResultado(),
                     ent.getNotas()
             ));
+        }
+    }
+
+    private void cargarNotas(int idOferta) {
+        notasData.setAll(notaRepository.findByOferta(idOferta));
+    }
+
+    @FXML
+    private void handleAgregarNota() {
+        String contenido = txtNuevaNota.getText() != null ? txtNuevaNota.getText().trim() : "";
+        if (contenido.isEmpty() || ofertaActual == null) {
+            return;
+        }
+        try {
+            Nota nueva = new Nota(ofertaActual, contenido, LocalDateTime.now());
+            notaRepository.save(nueva);
+            txtNuevaNota.clear();
+            cargarNotas(ofertaActual.getId());
+        } catch (DatabaseException error) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al guardar nota", error.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleEditarNota() {
+        Nota seleccionada = tablaNotas.getSelectionModel().getSelectedItem();
+        if (seleccionada == null) {
+            return;
+        }
+        TextInputDialog dialogo = new TextInputDialog(seleccionada.getContenido());
+        dialogo.setTitle("Editar Nota");
+        dialogo.setHeaderText("Modificar nota del " + seleccionada.getFechaCreacion().format(FORMATO_FECHA_HORA));
+        dialogo.setContentText("Contenido:");
+
+        Optional<String> resultado = dialogo.showAndWait();
+        resultado.ifPresent(nuevoTexto -> {
+            String limpio = nuevoTexto.trim();
+            if (limpio.isEmpty()) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Contenido vacío", "La nota no puede quedar vacía.");
+                return;
+            }
+            try {
+                seleccionada.setContenido(limpio);
+                notaRepository.update(seleccionada);
+                cargarNotas(ofertaActual.getId());
+            } catch (DatabaseException error) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error al actualizar nota", error.getMessage());
+            }
+        });
+    }
+
+    @FXML
+    private void handleEliminarNota() {
+        Nota seleccionada = tablaNotas.getSelectionModel().getSelectedItem();
+        if (seleccionada == null) {
+            return;
+        }
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Eliminar Nota");
+        confirmacion.setHeaderText(null);
+        confirmacion.setContentText("¿Seguro que deseas eliminar la nota seleccionada?");
+
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+            try {
+                notaRepository.delete(seleccionada.getId());
+                cargarNotas(ofertaActual.getId());
+            } catch (DatabaseException error) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error al eliminar nota", error.getMessage());
+            }
         }
     }
 
@@ -132,5 +236,13 @@ public class DetalleOfertaController {
     private void handleCerrar() {
         Stage stage = (Stage) lblTituloOferta.getScene().getWindow();
         stage.close();
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alert = new Alert(tipo);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
     }
 }

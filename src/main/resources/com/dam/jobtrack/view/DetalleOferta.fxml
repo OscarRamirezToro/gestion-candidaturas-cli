@@ -4,9 +4,9 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox prefHeight="660.0" prefWidth="820.0" spacing="18.0" stylesheets="@estilos.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.dam.jobtrack.controller.DetalleOfertaController">
+<VBox prefHeight="680.0" prefWidth="840.0" spacing="16.0" stylesheets="@estilos.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.dam.jobtrack.controller.DetalleOfertaController">
     <padding>
-        <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
+        <Insets bottom="22.0" left="28.0" right="28.0" top="22.0" />
     </padding>
     <children>
         <!-- Cabecera de detalle -->
@@ -28,10 +28,10 @@
         <HBox spacing="15.0">
             <children>
                 <!-- Tarjeta 1: Datos de la Postulación -->
-                <VBox spacing="10.0" style="-fx-background-color: #FFFFFF; -fx-padding: 16px; -fx-background-radius: 8px; -fx-border-color: #E2E8F0; -fx-border-radius: 8px;" HBox.hgrow="ALWAYS">
+                <VBox spacing="8.0" style="-fx-background-color: #FFFFFF; -fx-padding: 15px; -fx-background-radius: 8px; -fx-border-color: #E2E8F0; -fx-border-radius: 8px;" HBox.hgrow="ALWAYS">
                     <children>
                         <Label style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0F172A;" text="Información de la Oferta" />
-                        <GridPane hgap="10.0" vgap="8.0">
+                        <GridPane hgap="10.0" vgap="6.0">
                             <columnConstraints>
                                 <ColumnConstraints minWidth="95.0" prefWidth="95.0" />
                                 <ColumnConstraints hgrow="ALWAYS" />
@@ -45,12 +45,12 @@
                             </children>
                         </GridPane>
                         <Label style="-fx-text-fill: #64748B; -fx-font-weight: bold;" text="Descripción:" />
-                        <TextArea fx:id="txtDescripcion" editable="false" prefHeight="65.0" wrapText="true" />
+                        <TextArea fx:id="txtDescripcion" editable="false" prefHeight="60.0" wrapText="true" />
                     </children>
                 </VBox>
 
                 <!-- Tarjeta 2: Empresa Asociada -->
-                <VBox prefWidth="310.0" spacing="10.0" style="-fx-background-color: #FFFFFF; -fx-padding: 16px; -fx-background-radius: 8px; -fx-border-color: #E2E8F0; -fx-border-radius: 8px;">
+                <VBox prefWidth="310.0" spacing="8.0" style="-fx-background-color: #FFFFFF; -fx-padding: 15px; -fx-background-radius: 8px; -fx-border-color: #E2E8F0; -fx-border-radius: 8px;">
                     <children>
                         <Label style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0F172A;" text="Empresa Asociada" />
                         <GridPane hgap="10.0" vgap="8.0">
@@ -74,27 +74,55 @@
             </children>
         </HBox>
 
-        <!-- Bloque inferior: Entrevistas asociadas y Notas -->
-        <VBox spacing="8.0" style="-fx-background-color: #FFFFFF; -fx-padding: 16px; -fx-background-radius: 8px; -fx-border-color: #E2E8F0; -fx-border-radius: 8px;" VBox.vgrow="ALWAYS">
-            <children>
-                <HBox alignment="CENTER_LEFT" spacing="12">
-                    <Label style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0F172A;" text="Historial de Entrevistas Asociadas" />
-                    <Region HBox.hgrow="ALWAYS"/>
-                    <Button onAction="#handleGestionarEntrevistas" styleClass="btn-secondary" text="Gestionar entrevistas"/>
-                </HBox>
-                <TableView fx:id="tablaEntrevistas" prefHeight="145.0" VBox.vgrow="ALWAYS">
-                    <columns>
-                        <TableColumn fx:id="colEntFecha" prefWidth="110.0" text="Fecha" />
-                        <TableColumn fx:id="colEntTipo" prefWidth="140.0" text="Tipo" />
-                        <TableColumn fx:id="colEntResultado" prefWidth="130.0" text="Resultado" />
-                        <TableColumn fx:id="colEntNotas" prefWidth="360.0" text="Observaciones" />
-                    </columns>
-                </TableView>
+        <!-- Pestañas inferiores: Entrevistas y Notas asociadas -->
+        <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+            <tabs>
+                <!-- Pestaña 1: Historial de Entrevistas -->
+                <Tab text="Entrevistas Asociadas">
+                    <content>
+                        <VBox spacing="10.0" style="-fx-background-color: #FFFFFF; -fx-padding: 14px; -fx-border-color: #E2E8F0; -fx-border-radius: 0 0 8 8;">
+                            <children>
+                                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                    <Label style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #0F172A;" text="Historial de Entrevistas" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Button onAction="#handleGestionarEntrevistas" styleClass="btn-secondary" text="Gestionar entrevistas" />
+                                </HBox>
+                                <TableView fx:id="tablaEntrevistas" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="colEntFecha" prefWidth="110.0" text="Fecha" />
+                                        <TableColumn fx:id="colEntTipo" prefWidth="140.0" text="Tipo" />
+                                        <TableColumn fx:id="colEntResultado" prefWidth="130.0" text="Resultado" />
+                                        <TableColumn fx:id="colEntNotas" prefWidth="360.0" text="Observaciones" />
+                                    </columns>
+                                </TableView>
+                            </children>
+                        </VBox>
+                    </content>
+                </Tab>
 
-                <Label style="-fx-text-fill: #64748B; -fx-font-weight: bold;" text="Notas de seguimiento:" />
-                <TextArea fx:id="txtNotas" editable="false" prefHeight="55.0" wrapText="true" />
-            </children>
-        </VBox>
+                <!-- Pestaña 2: Notas de Seguimiento (@OneToMany Nota) -->
+                <Tab fx:id="tabNotas" text="Notas de Seguimiento">
+                    <content>
+                        <VBox spacing="10.0" style="-fx-background-color: #FFFFFF; -fx-padding: 14px; -fx-border-color: #E2E8F0; -fx-border-radius: 0 0 8 8;">
+                            <children>
+                                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                    <TextField fx:id="txtNuevaNota" promptText="Escribe una nueva nota de seguimiento sobre esta candidatura..." HBox.hgrow="ALWAYS" />
+                                    <Button fx:id="btnAgregarNota" onAction="#handleAgregarNota" styleClass="btn-primary" text="Añadir Nota" />
+                                    <Button fx:id="btnEditarNota" onAction="#handleEditarNota" styleClass="btn-secondary" text="Editar" />
+                                    <Button fx:id="btnEliminarNota" onAction="#handleEliminarNota" styleClass="btn-secondary" text="Eliminar" />
+                                </HBox>
+                                <TableView fx:id="tablaNotas" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="colNotaFecha" prefWidth="165.0" text="Fecha y Hora" />
+                                        <TableColumn fx:id="colNotaContenido" prefWidth="585.0" text="Contenido de la Nota" />
+                                    </columns>
+                                </TableView>
+                            </children>
+                        </VBox>
+                    </content>
+                </Tab>
+            </tabs>
+        </TabPane>
 
         <!-- Botonera inferior -->
         <HBox alignment="CENTER_RIGHT" spacing="10.0">
