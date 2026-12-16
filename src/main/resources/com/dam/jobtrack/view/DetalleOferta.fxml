@@ -124,9 +124,12 @@
             </tabs>
         </TabPane>
 
-        <!-- Botonera inferior -->
-        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+        <!-- Botonera inferior con Asistente IA -->
+        <HBox alignment="CENTER_LEFT" spacing="10.0">
             <children>
+                <Button fx:id="btnAsistenteIa" onAction="#handleAsistenteIa" styleClass="btn-secondary" text="Asistente IA" />
+                <Label fx:id="lblEstadoIa" style="-fx-text-fill: #64748B; -fx-font-size: 12px;" text="" />
+                <Region HBox.hgrow="ALWAYS" />
                 <Button onAction="#handleEditarOferta" styleClass="btn-primary" text="Editar Candidatura" />
                 <Button onAction="#handleCerrar" styleClass="btn-secondary" text="Cerrar" />
             </children>

@@ -10,14 +10,24 @@ import com.dam.jobtrack.model.Oferta;
 import com.dam.jobtrack.repository.EmpresaRepositoryJpa;
 import com.dam.jobtrack.repository.EntrevistaRepositoryJpa;
 import com.dam.jobtrack.repository.NotaRepositoryJpa;
+import com.dam.jobtrack.service.AsistenteIaPort;
+import com.dam.jobtrack.service.OllamaService;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.*;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.awt.Desktop;
@@ -58,6 +68,9 @@ public class DetalleOfertaController {
     @FXML private TableColumn<Nota, String> colNotaFecha;
     @FXML private TableColumn<Nota, String> colNotaContenido;
 
+    @FXML private Button btnAsistenteIa;
+    @FXML private Label lblEstadoIa;
+
     private Oferta ofertaActual;
     private ListadoOfertasController listadoController;
 
@@ -67,6 +80,7 @@ public class DetalleOfertaController {
     private final EmpresaRepositoryJpa empresaRepository = new EmpresaRepositoryJpa();
     private final EntrevistaRepositoryJpa entrevistaRepository = new EntrevistaRepositoryJpa();
     private final NotaRepositoryJpa notaRepository = new NotaRepositoryJpa();
+    private final AsistenteIaPort asistenteIaService = new OllamaService();
 
     @FXML
     private void initialize() {
@@ -86,7 +100,6 @@ public class DetalleOfertaController {
         colNotaContenido.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getContenido()));
         tablaNotas.setItems(notasData);
 
-        // Property bindings para habilitar/deshabilitar botones y actualizar el contador de la pestaña
         btnAgregarNota.disableProperty().bind(txtNuevaNota.textProperty().isEmpty());
         btnEditarNota.disableProperty().bind(tablaNotas.getSelectionModel().selectedItemProperty().isNull());
         btnEliminarNota.disableProperty().bind(tablaNotas.getSelectionModel().selectedItemProperty().isNull());
@@ -132,6 +145,80 @@ public class DetalleOfertaController {
 
     private void cargarNotas(int idOferta) {
         notasData.setAll(notaRepository.findByOferta(idOferta));
+    }
+
+    @FXML
+    private void handleAsistenteIa() {
+        if (ofertaActual == null) {
+            return;
+        }
+
+        btnAsistenteIa.setDisable(true);
+        lblEstadoIa.setText("Generando carta de presentación con IA local...");
+
+        Task<String> tareaGenerarCarta = new Task<>() {
+            @Override
+            protected String call() throws Exception {
+                return asistenteIaService.generarCartaPresentacion(ofertaActual);
+            }
+        };
+
+        tareaGenerarCarta.setOnSucceeded(event -> {
+            btnAsistenteIa.setDisable(false);
+            lblEstadoIa.setText("");
+            mostrarDialogoCartaPresentacion(tareaGenerarCarta.getValue());
+        });
+
+        tareaGenerarCarta.setOnFailed(event -> {
+            btnAsistenteIa.setDisable(false);
+            lblEstadoIa.setText("");
+            Throwable error = tareaGenerarCarta.getException();
+            String mensaje = (error != null && error.getMessage() != null)
+                    ? error.getMessage()
+                    : "No se pudo obtener respuesta del servidor local de Ollama.";
+            mostrarAlerta(Alert.AlertType.ERROR, "Asistente IA no disponible", mensaje);
+        });
+
+        Thread hiloIa = new Thread(tareaGenerarCarta);
+        hiloIa.setDaemon(true);
+        hiloIa.start();
+    }
+
+    private void mostrarDialogoCartaPresentacion(String textoCarta) {
+        Dialog<Void> dialogo = new Dialog<>();
+        dialogo.setTitle("Asistente IA • Carta de Presentación");
+        dialogo.setHeaderText("Borrador generado para: " + ofertaActual.getTitulo() + " (" + ofertaActual.getNombreEmpresa() + ")");
+        dialogo.initOwner(lblTituloOferta.getScene().getWindow());
+
+        TextArea areaCarta = new TextArea(textoCarta);
+        areaCarta.setWrapText(true);
+        areaCarta.setEditable(true);
+        areaCarta.setPrefWidth(620.0);
+        areaCarta.setPrefHeight(360.0);
+        VBox.setVgrow(areaCarta, Priority.ALWAYS);
+
+        Label lblCopiado = new Label("");
+        lblCopiado.setStyle("-fx-text-fill: #15803D; -fx-font-weight: bold;");
+
+        Button btnCopiar = new Button("Copiar al portapapeles");
+        btnCopiar.getStyleClass().add("btn-primary");
+        btnCopiar.setOnAction(e -> {
+            ClipboardContent contenido = new ClipboardContent();
+            contenido.putString(areaCarta.getText());
+            Clipboard.getSystemClipboard().setContent(contenido);
+            lblCopiado.setText("Texto copiado al portapapeles.");
+        });
+
+        Region espaciador = new Region();
+        HBox.setHgrow(espaciador, Priority.ALWAYS);
+        HBox barraAcciones = new HBox(10.0, btnCopiar, lblCopiado, espaciador);
+
+        VBox contenedor = new VBox(12.0, areaCarta, barraAcciones);
+        contenedor.setPadding(new Insets(12.0));
+
+        dialogo.getDialogPane().setContent(contenedor);
+        dialogo.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        dialogo.showAndWait();
     }
 
     @FXML
