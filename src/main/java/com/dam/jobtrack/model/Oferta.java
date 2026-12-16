@@ -37,7 +37,7 @@ public class Oferta implements Serializable {
     @Column(name = "salario")
     private BigDecimal salario;
 
-    @OneToMany(mappedBy = "oferta", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "ofertaObj", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Entrevista> entrevistas = new ArrayList<>();
 
     @OneToMany(mappedBy = "oferta", cascade = CascadeType.ALL, orphanRemoval = true)
