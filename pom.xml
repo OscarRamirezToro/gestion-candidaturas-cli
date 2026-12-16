@@ -5,7 +5,7 @@
 
     <groupId>com.dam</groupId>
     <artifactId>gestion-candidaturas-cli</artifactId>
-    <version>3.0-SNAPSHOT</version>
+    <version>4.0-SNAPSHOT</version>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
@@ -26,7 +26,7 @@
             <version>9.2.0</version>
         </dependency>
 
-        <!-- ORM Hibernate 6 (Tema 5 Acceso a Datos) -->
+        <!-- ORM Hibernate 6 -->
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
@@ -49,7 +49,7 @@
         <dependency>
             <groupId>io.github.ollama4j</groupId>
             <artifactId>ollama4j</artifactId>
-            <version>1.0.89</version>
+            <version>1.1.7</version>
         </dependency>
     </dependencies>
 
@@ -70,7 +70,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>com.dam.jobtrack.Main</mainClass>
+                            <mainClass>com.dam.jobtrack.App.Launcher</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
